@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Search, Filter, LayoutGrid, List, Plus } from 'lucide-react';
+import { Search, Filter, LayoutGrid, List, Plus, LogOut } from 'lucide-react'; // <--- Agregado LogOut
 import { ProductCard } from './components/ProductCard';
 import { CartSection } from './components/CartSection';
+import { ShiftClosureModal } from './components/ShiftClosureModal'; // <--- Agregado Import Modal
 import { useCartStore } from '../../stores/useCartStore';
 import { Button } from '../../components/ui/Button';
 
@@ -22,8 +23,11 @@ const CATEGORIES = ['Todos', 'Bebidas', 'Snacks', 'Alcohol', 'Kiosco', 'Almacén
 export const POSPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [activeCategory, setActiveCategory] = useState('Todos');
-  const [viewMode, setViewMode] = useState('grid'); // 'grid' | 'table'
+  const [viewMode, setViewMode] = useState('grid');
   const addItem = useCartStore((state) => state.addItem);
+  
+  // ESTADO PARA EL MODAL DE CIERRE
+  const [isShiftModalOpen, setIsShiftModalOpen] = useState(false); // <--- Nuevo Estado
 
   // Filtrado
   const filteredProducts = MOCK_PRODUCTS.filter((p) => {
@@ -33,15 +37,13 @@ export const POSPage = () => {
   });
 
  return (
-    // CAMBIO IMPORTANTE: Usamos h-full en lugar de calc(). 
-    // El padre ya controla la altura.
   <div className="grid lg:grid-cols-3 gap-4 h-[calc(99vh-185px)] w-full">  
       {/* --- COLUMNA IZQUIERDA: PRODUCTOS --- */}
       <div className="lg:col-span-2 flex flex-col h-full min-h-0">
         
         {/* 1. Header (Fijo) */}
         <div className="mb-4 space-y-3 shrink-0">
-           {/* Buscador y Toggle */}
+           {/* Buscador, Botones y Toggle */}
            <div className="flex gap-3">
              <div className="relative flex-1">
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
@@ -54,6 +56,17 @@ export const POSPage = () => {
                   autoFocus
                 />
              </div>
+
+             {/* BOTÓN CERRAR TURNO (Agregado Aquí) */}
+             <button 
+                onClick={() => setIsShiftModalOpen(true)}
+                className="px-4 bg-rose-50 border border-rose-100 text-rose-300 hover:bg-rose-100 hover:text-rose-700 font-bold rounded-xl transition-colors flex items-center gap-2 whitespace-nowrap shadow-sm"
+                title="Cerrar Turno"
+                disabled
+             >
+                <LogOut size={20} />
+                <span className="hidden xl:inline">Cerrar Turno</span>
+             </button>
 
              <div className="bg-white p-1 rounded-xl border border-slate-200 flex items-center shadow-sm shrink-0">
                <button 
@@ -90,7 +103,6 @@ export const POSPage = () => {
         </div>
 
         {/* 2. Área de Contenido SCROLLEABLE */}
-        {/* Aquí está el scroll único de productos */}
         <div className="flex-1 overflow-y-auto pr-1 custom-scrollbar bg-slate-50/50 rounded-2xl border border-slate-200/60 p-2">
            
            {filteredProducts.length === 0 ? (
@@ -158,6 +170,12 @@ export const POSPage = () => {
       <div className="h-full min-h-0">
          <CartSection />
       </div>
+
+      {/* MODAL DE CIERRE (Agregado al final) */}
+      <ShiftClosureModal 
+        isOpen={isShiftModalOpen} 
+        onClose={() => setIsShiftModalOpen(false)} 
+      />
 
     </div>
   );

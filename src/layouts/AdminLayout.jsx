@@ -21,7 +21,7 @@ const AdminLayout = () => {
            Sidebar abierto: 256px, Cerrado: 80px.
            Usamos marginLeft en lugar de paddingLeft para que el Navbar ocupe todo el ancho disponible.
         */
-        animate={{ marginLeft: isSidebarOpen ? "256px" : "80px" }}
+        animate={{ marginLeft: isSidebarOpen ? "220px" : "80px" }}
         transition={{ type: "spring", stiffness: 100, damping: 10 }}
       >
         {/* Navbar (Sticky top inside content) */}
